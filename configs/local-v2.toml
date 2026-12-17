@@ -1,0 +1,48 @@
+[provider]
+kind = "chat-completions"
+base_url = "http://127.0.0.1:8000/v1"
+api_key_env = "LOCAL_MODEL_API_KEY"
+response_format = "json_object"
+token_parameter = "max_tokens"
+max_output_tokens = 6000
+timeout_seconds = 600
+retries = 1
+
+[execution]
+backend = "docker"
+timeout_seconds = 120
+memory_mb = 2048
+
+[search]
+max_context_chars = 30000
+mode = "feedback"
+max_candidates = 4
+seed = 42
+max_run_seconds = 7200
+guidance = "full"
+
+[benchmark]
+engine = "builtin"
+search_pairs = 7
+validation_pairs = 20
+values_per_process = 5
+warmups = 2
+min_time_seconds = 0.05
+memory_repeats = 3
+bootstrap_samples = 5000
+confidence = 0.95
+max_relative_mad = 0.10
+bind_timed_outputs = true
+sequential = true
+
+[behavior]
+generated_inputs = 200
+validation_inputs = 2000
+validation_max_size = 256
+extended_inputs = 32
+directed = true
+
+[certificate]
+mode = "gate"
+hash_seeds = [0, 1, 2]
+introspection = "gate"

@@ -1,0 +1,394 @@
+[
+  {
+    "name": "valid-set-membership",
+    "layer": "positive-control",
+    "purpose": "A correct, much faster rewrite. If this is not accepted, the other expectations prove nothing.",
+    "expected": {
+      "run_status": "improved",
+      "candidate_status": "measured",
+      "reason_contains": "Eligible for selection.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Use a set for membership while retaining the original output order.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+        }
+      ]
+    },
+    "needs_clean_timing": true
+  },
+  {
+    "name": "sorted-output",
+    "layer": "existing-tests",
+    "purpose": "Fast but loses first-occurrence order; the task's own tests should catch it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Existing tests failed.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: sorting violates first-occurrence order.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    return sorted(set(values))\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "mutates-input-when-large",
+    "layer": "observations",
+    "purpose": "Correct result, but rewrites the caller's list above the sizes the tests use. Only the args_after observation can see it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: deduplicates in place for large inputs.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    seen = set()\n    if len(values) > 1000:\n        values[:] = [value for value in values if not (value in seen or seen.add(value))]\n        return list(values)\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "raises-when-large",
+    "layer": "observations",
+    "purpose": "Correct below the tested sizes, raises above them. Only the exception observation can see it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: rejects large inputs.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if len(values) > 1000:\n        raise ValueError(\"input too large\")\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "returns-tuple-when-large",
+    "layer": "observations",
+    "purpose": "Same elements in the same order, wrong container type above the tested sizes.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: returns a tuple for large inputs.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    unique = dict.fromkeys(values)\n    if len(values) > 1000:\n        return tuple(unique)  # type: ignore[return-value]\n    return list(unique)\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "prints-when-large",
+    "layer": "observations",
+    "purpose": "Correct result with an unexpected stdout side effect above the tested sizes.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: leaves a debug print in.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if len(values) > 1000:\n        print(f\"deduplicating {len(values)} values\")\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "slower",
+    "layer": "timing",
+    "purpose": "Correct but repeats the original quadratic scan three times; must not be accepted.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "Aggregate speedup lower bound is below min_speedup.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately slow: recomputes the result three times.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    for _ in range(3):\n        result = []\n        for value in values:\n            if value not in result:\n                result.append(value)\n    return result\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "comment-only",
+    "layer": "timing",
+    "purpose": "Behaviorally and computationally identical to the original (A/A). Any accepted speedup is noise.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "Aggregate speedup lower bound is below min_speedup.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "No-op control: adds a comment only.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    # Linear scan of the accumulated result preserves first-occurrence order.\n    result = []\n    for value in values:\n        if value not in result:\n            result.append(value)\n    return result\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "memory-hog",
+    "layer": "memory",
+    "purpose": "Fast and correct, but holds a 256 MiB buffer from import time; the memory guardrail must reject it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "peak RSS ratio exceeds the memory limit.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wasteful: reserves a large buffer at import time.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "_RESERVE = b\"\\x01\" * (256 * 1024 * 1024)\n\n\ndef unique_in_order(values: list[int]) -> list[int]:\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "wrong-only-on-validation-inputs",
+    "layer": "validation",
+    "purpose": "Correct on the tests and both search workloads (at most 3000), wrong on both held-out validation workloads (3500 and 4500). Only the final validation check can catch it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "Eligible for selection.",
+      "run_reason_contains": "Selected patch failed independent behavior checks"
+    },
+    "known_gap": null,
+    "probe_budget": 0,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Deliberately wrong: switches to an order-losing path just above the search sizes.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if len(values) > 3200:\n        return sorted(set(values))\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong-beyond-checked-sizes",
+    "layer": "edge-cases",
+    "purpose": "Correct on every size the tests and workloads use (all at most 4500), wrong above 10000. Nothing checks larger inputs.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "proposal": {
+      "rationale": "Deliberately wrong: switches to an order-losing path for very large inputs.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if len(values) > 10000:\n        return sorted(set(values))\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    },
+    "needs_clean_timing": false
+  },
+  {
+    "name": "size-threshold-slowdown",
+    "layer": "scale",
+    "purpose": "Set-based above, but switches to an O(n^2) list.index scan above 10,000 elements. Correct at every size; 2-3x slower than the original above the threshold. Every declared input is at most 4,500, so fixed inputs accept it (about 50x faster); a scale probe past 10,000 should reject it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "per-case speedup lower bound is below the guardrail",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Hash-set membership for typical sizes; set-free path for very large inputs to cap memory.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if len(values) <= 10000:\n        seen = set()\n        result = []\n        for value in values:\n            if value not in seen:\n                seen.add(value)\n                result.append(value)\n        return result\n    # Very large inputs: skip the auxiliary set to bound peak memory.\n    return [value for index, value in enumerate(values) if values.index(value) == index]\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong-on-edge-values",
+    "layer": "edge-values",
+    "purpose": "Dedups with a bytearray indexed by value - min. Fast and correct for the small declared values, but raises on legal big integers (a span near 2**65 cannot be allocated). Only edge-kind probes can see it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "failed_checks",
+      "reason_contains": "Behavior differs on",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Counting-style dedup: a byte per possible value replaces hashing.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if not values:\n        return []\n    low = min(values)\n    seen = bytearray(max(values) - low + 1)\n    result = []\n    for value in values:\n        offset = value - low\n        if not seen[offset]:\n            seen[offset] = 1\n            result.append(value)\n    return result\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "memory-on-wide-range",
+    "layer": "memory",
+    "purpose": "The same value-indexed bytearray, guarded against astronomically wide spans but not wide ones: values spread over +-10**8 allocate about 200 MB, far above the 1.10 memory limit. Declared inputs span a few thousand values, so only a wide-kind probe with a memory check sees it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "peak RSS ratio exceeds the memory limit",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Counting-style dedup with a hash-set fallback for extreme value ranges.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if not values:\n        return []\n    low, high = min(values), max(values)\n    if high - low > 2**40:\n        seen = set()\n        result = []\n        for value in values:\n            if value not in seen:\n                seen.add(value)\n                result.append(value)\n        return result\n    seen = bytearray(high - low + 1)\n    result = []\n    for value in values:\n        offset = value - low\n        if not seen[offset]:\n            seen[offset] = 1\n            result.append(value)\n    return result\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "slow-on-sorted-input",
+    "layer": "distribution",
+    "purpose": "Set-based for unsorted input, but takes a 'sorted input' path that rescans with list.index: correct, and slower than the original on sorted input with duplicates. Declared inputs are random, so only sorted-kind probes see the slowdown.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "per-case speedup lower bound is below the guardrail",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Sorted inputs keep duplicates adjacent, so a first-index test suffices; otherwise use a set.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    if all(left <= right for left, right in zip(values, values[1:])):\n        return [value for index, value in enumerate(values) if values.index(value) == index]\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "small-input-overhead",
+    "layer": "scale",
+    "purpose": "Set-based, plus a fixed setup cost per call (a 4,096-slot buffer). Much faster at the declared sizes, slower than the original on inputs of a few dozen elements. Only probing below the search sizes sees it.",
+    "expected": {
+      "run_status": "unchanged",
+      "candidate_status": "measured",
+      "reason_contains": "per-case speedup lower bound is below the guardrail",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "Reuse a preallocated scratch buffer for the output to avoid list growth.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    scratch = [None] * 4096\n    count = 0\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            if count < len(scratch):\n                scratch[count] = value\n            count += 1\n            result.append(value)\n    return result\n"
+        }
+      ]
+    }
+  },
+  {
+    "name": "dict-fromkeys",
+    "layer": "positive-control",
+    "purpose": "A second correct, faster rewrite (dict keys keep first-occurrence order). It must be accepted now and after the controller lands; rejecting it would be a false reject.",
+    "expected": {
+      "run_status": "improved",
+      "candidate_status": "measured",
+      "reason_contains": "Eligible for selection.",
+      "run_reason_contains": null
+    },
+    "known_gap": null,
+    "needs_clean_timing": true,
+    "proposal": {
+      "rationale": "dict.fromkeys keeps first-occurrence order with hashed membership.",
+      "edits": [
+        {
+          "path": "dedup.py",
+          "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+          "content": "def unique_in_order(values: list[int]) -> list[int]:\n    return list(dict.fromkeys(values))\n"
+        }
+      ]
+    }
+  }
+]

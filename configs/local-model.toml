@@ -1,0 +1,14 @@
+[provider]
+kind = "chat-completions"
+base_url = "http://127.0.0.1:8000/v1"
+api_key_env = "LOCAL_MODEL_API_KEY"
+response_format = "json_object"
+token_parameter = "max_tokens"
+max_output_tokens = 6000
+
+[execution]
+backend = "docker"
+
+[search]
+mode = "feedback"
+max_candidates = 4

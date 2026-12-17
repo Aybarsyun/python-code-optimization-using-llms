@@ -1,0 +1,32 @@
+[
+  {
+    "rationale": "Deliberately wrong fixture: sorting violates first-occurrence order.",
+    "edits": [
+      {
+        "path": "dedup.py",
+        "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+        "content": "def unique_in_order(values: list[int]) -> list[int]:\n    return sorted(set(values))\n"
+      }
+    ]
+  },
+  {
+    "rationale": "Use a set for membership while retaining the original output order.",
+    "edits": [
+      {
+        "path": "dedup.py",
+        "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+        "content": "def unique_in_order(values: list[int]) -> list[int]:\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+      }
+    ]
+  },
+  {
+    "rationale": "Duplicate fixture: the runner should avoid measuring this patch twice.",
+    "edits": [
+      {
+        "path": "dedup.py",
+        "original_sha256": "5e12d5e0b5c94e6ce5e22b6ffd60b6314edebe627f88bae935488aa512d78f4c",
+        "content": "def unique_in_order(values: list[int]) -> list[int]:\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+      }
+    ]
+  }
+]

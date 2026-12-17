@@ -1,0 +1,68 @@
+schema_version = 1
+name = "ordered-dedup"
+description = "Remove repeated integers from a list, preserving first occurrence order. Legal inputs are finite lists of Python integers. Return a new list; do not mutate the input. Optimize across input sizes, not just the visible examples."
+
+[project]
+root = "project"
+include = ["dedup.py", "tests"]
+editable = ["dedup.py"]
+protected = ["tests"]
+import_roots = ["."]
+
+[checks]
+command = ["{python}", "-m", "unittest", "discover", "-s", "tests", "-v"]
+timeout_seconds = 20
+
+[workload]
+adapter = "workload.py"
+# "size" means input size here, so scaling diagnostics can order cases by it.
+# Only cases sharing every other parameter form a size family; the three
+# distinct = 800, seed = 17 cases below are that family.
+scale_dimension = "size"
+
+# Legal inputs for generated probes: lists of 0 to 20,000 integers in seven shapes.
+# "random" (first) is the typical shape for timing across sizes.
+[workload.domain]
+size = "size"
+min_size = 0
+max_size = 20000
+kinds = ["random", "sorted", "reversed", "duplicates", "distinct", "edge", "wide"]
+fixed = {distinct_ratio = 0.5}
+max_original_seconds = 5.0
+
+[[workload.search]]
+name = "medium"
+params = {size = 1200, distinct = 800, seed = 17}
+
+[[workload.search]]
+name = "large"
+params = {size = 3000, distinct = 2000, seed = 29}
+
+[[workload.validation]]
+name = "unseen-scale"
+params = {size = 4500, distinct = 3000, seed = 101}
+
+[[workload.validation]]
+name = "duplicate-heavy"
+params = {size = 3500, distinct = 80, seed = 211}
+
+# Same shape as "medium", one size smaller and one larger, so the run can show
+# whether the accepted speedup holds as inputs grow rather than at one size.
+[[workload.validation]]
+name = "scale-small"
+params = {size = 400, distinct = 800, seed = 17}
+
+[[workload.validation]]
+name = "scale-large"
+params = {size = 4800, distinct = 800, seed = 17}
+
+[constraints]
+max_files = 1
+max_changed_lines = 50
+preserve_signatures = true
+min_speedup = 1.05
+max_case_slowdown = 1.03
+# Ignore per-case slowdowns under 1 us per call. On 18 elements the set-based fixes are
+# about 0.15 us slower than the list scan (setup cost); the small-input trap is about 4 us slower.
+min_case_slowdown_seconds = 1e-6
+max_memory_ratio = 1.10

@@ -1,0 +1,19 @@
+[provider]
+kind = "replay"
+replay = "../examples/ordered_dedup/replay.json"
+
+[search]
+mode = "feedback"
+max_candidates = 3
+seed = 42
+max_run_seconds = 300
+
+[benchmark]
+engine = "builtin"
+search_pairs = 3
+validation_pairs = 5
+values_per_process = 5
+warmups = 2
+min_time_seconds = 0.02
+memory_repeats = 1
+bootstrap_samples = 600

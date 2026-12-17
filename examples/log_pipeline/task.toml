@@ -1,0 +1,53 @@
+schema_version = 1
+name = "log-pipeline"
+description = "Summarize JSON event lines into per-kind counts, integer amount totals, and unique users. Input records contain string kind/user and integer-convertible amount fields. Preserve first-seen kind and user order, exact output shape, exception behavior, and input immutability. Measure the whole parsing-and-reporting workflow."
+
+[project]
+root = "project"
+include = ["eventstats", "tests"]
+editable = ["eventstats/helpers.py", "eventstats/pipeline.py"]
+context = ["eventstats/__init__.py"]
+protected = ["tests"]
+import_roots = ["."]
+
+[checks]
+command = ["{python}", "-m", "unittest", "discover", "-s", "tests", "-v"]
+timeout_seconds = 30
+
+[workload]
+adapter = "workload.py"
+
+# Legal inputs for generated probes: 0 to 12,000 event lines in five shapes.
+# Distinct kinds and users scale with size; "edge" uses integer-convertible string,
+# float and big-int amounts, non-ASCII names, extra fields and shuffled keys.
+[workload.domain]
+size = "size"
+min_size = 0
+max_size = 12000
+kinds = ["random", "one-kind", "all-kinds", "one-user", "edge"]
+fixed = {kind_ratio = 0.05, user_ratio = 0.5}
+max_original_seconds = 5.0
+
+[[workload.search]]
+name = "many-kinds"
+params = {size = 1800, kinds = 140, users = 600, seed = 37}
+
+[[workload.search]]
+name = "many-users"
+params = {size = 2200, kinds = 50, users = 1600, seed = 43}
+
+[[workload.validation]]
+name = "unseen-mix"
+params = {size = 3000, kinds = 200, users = 2400, seed = 107}
+
+[[workload.validation]]
+name = "few-kinds"
+params = {size = 2600, kinds = 8, users = 1800, seed = 223}
+
+[constraints]
+max_files = 2
+max_changed_lines = 120
+preserve_signatures = true
+min_speedup = 1.05
+max_case_slowdown = 1.03
+max_memory_ratio = 1.10

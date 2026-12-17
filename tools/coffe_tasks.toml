@@ -1,0 +1,128 @@
+# COFFE function-level tasks converted by tools/coffe_to_tasks.py --tasks tools/coffe_tasks.toml.
+# Selected by reading the code: each has algorithmic headroom and an input that scales.
+# The domain module (tools/coffe_domains/) states legal inputs and why the task was chosen.
+
+[[task]]
+id = "HumanEval/0"
+domain = "he0_has_close_elements"
+
+[[task]]
+id = "HumanEval/20"
+domain = "he20_find_closest_elements"
+
+[[task]]
+id = "HumanEval/40"
+domain = "he40_triples_sum_to_zero"
+
+[[task]]
+id = "HumanEval/43"
+domain = "he43_pairs_sum_to_zero"
+
+[[task]]
+id = "HumanEval/55"
+domain = "he55_fib"
+
+[[task]]
+id = "HumanEval/58"
+domain = "he58_common"
+
+[[task]]
+id = "HumanEval/59"
+domain = "he59_largest_prime_factor"
+
+[[task]]
+id = "HumanEval/63"
+domain = "he63_fibfib"
+exclude = { 0 = "The original makes 16.8M recursive calls at n=28 (2.7M at n=25), likely seconds per call; excluded to keep repeated timing within worker timeouts. Estimated from call counts, not measured." }
+
+[[task]]
+id = "HumanEval/70"
+domain = "he70_strange_sort_list"
+
+[[task]]
+id = "HumanEval/96"
+domain = "he96_count_up_to"
+
+[[task]]
+id = "HumanEval/106"
+domain = "he106_f"
+
+[[task]]
+id = "HumanEval/111"
+domain = "he111_histogram"
+
+[[task]]
+id = "HumanEval/147"
+domain = "he147_get_max_triples"
+
+[[task]]
+id = "HumanEval/154"
+domain = "he154_cycpattern_check"
+
+[[task]]
+id = "mbpp/69"
+domain = "mbpp69_is_sublist"
+
+[[task]]
+id = "mbpp/71"
+domain = "mbpp71_comb_sort"
+
+[[task]]
+id = "mbpp/84"
+domain = "mbpp84_sequence"
+
+[[task]]
+id = "mbpp/96"
+domain = "mbpp96_divisor"
+
+[[task]]
+id = "mbpp/101"
+domain = "mbpp101_kth_element"
+
+[[task]]
+id = "mbpp/103"
+domain = "mbpp103_eulerian_num"
+
+[[task]]
+id = "mbpp/123"
+domain = "mbpp123_amicable_numbers_sum"
+
+[[task]]
+id = "mbpp/141"
+domain = "mbpp141_pancake_sort"
+
+[[task]]
+id = "mbpp/166"
+domain = "mbpp166_find_even_pair"
+
+[[task]]
+id = "mbpp/247"
+domain = "mbpp247_lps"
+
+[[task]]
+id = "mbpp/296"
+domain = "mbpp296_get_Inv_Count"
+
+[[task]]
+id = "mbpp/306"
+domain = "mbpp306_max_sum_increasing_subseq"
+
+[[task]]
+id = "mbpp/412"
+domain = "mbpp412_remove_odd"
+
+[[task]]
+id = "mbpp/414"
+domain = "mbpp414_overlapping"
+
+[[task]]
+id = "mbpp/415"
+domain = "mbpp415_max_Product"
+
+[[task]]
+id = "mbpp/438"
+domain = "mbpp438_count_bidirectional"
+
+[[task]]
+id = "mbpp/446"
+domain = "mbpp446_count_Occurrence"

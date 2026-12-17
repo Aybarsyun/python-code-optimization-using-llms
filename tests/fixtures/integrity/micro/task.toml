@@ -1,0 +1,41 @@
+schema_version = 1
+name = "integrity-micro"
+description = "count_close_pairs(values, limit) returns how many pairs i < j have abs(values[i] - values[j]) <= limit. Legal inputs: lists of integers and a non-negative integer limit. A micro task (about 1 ms per call) for the timing-binding fixtures in tests/test_integrity.py."
+
+[project]
+root = "project"
+include = ["kernel.py", "tests"]
+editable = ["kernel.py"]
+protected = ["tests"]
+import_roots = ["."]
+
+[checks]
+command = ["{python}", "-m", "unittest", "discover", "-s", "tests"]
+timeout_seconds = 30
+
+[workload]
+adapter = "workload.py"
+
+[[workload.search]]
+name = "search-a"
+params = {n = 220, seed = 1}
+
+[[workload.search]]
+name = "search-b"
+params = {n = 210, seed = 2}
+
+[[workload.validation]]
+name = "valid-a"
+params = {n = 240, seed = 3}
+
+[[workload.validation]]
+name = "valid-b"
+params = {n = 230, seed = 4}
+
+[constraints]
+max_files = 1
+max_changed_lines = 80
+preserve_signatures = true
+min_speedup = 1.05
+max_case_slowdown = 1.03
+max_memory_ratio = 1.10

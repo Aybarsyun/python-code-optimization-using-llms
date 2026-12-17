@@ -1,0 +1,17 @@
+[
+  {
+    "rationale": "Group events in one pass and remove repeated linear membership scans in the helper.",
+    "edits": [
+      {
+        "path": "eventstats/helpers.py",
+        "original_sha256": "585863f0e150a4eccfde4e58035ae651839ba4ed221a52bafe905640f06d7a2d",
+        "content": "import json\n\n\ndef parse_line(line: str) -> dict[str, object]:\n    event = json.loads(line)\n    return {\"kind\": event[\"kind\"], \"user\": event[\"user\"], \"amount\": int(event[\"amount\"])}\n\n\ndef unique_in_order(values: list[str]) -> list[str]:\n    seen = set()\n    result = []\n    for value in values:\n        if value not in seen:\n            seen.add(value)\n            result.append(value)\n    return result\n"
+      },
+      {
+        "path": "eventstats/pipeline.py",
+        "original_sha256": "466b35c9429895cfde448ee215f3497db93ccf7d41a7d3aa36c680d41097c0e4",
+        "content": "from eventstats.helpers import parse_line, unique_in_order\n\n\ndef summarize(lines: list[str]) -> list[dict[str, object]]:\n    groups = {}\n    for line in lines:\n        event = parse_line(line)\n        kind = event[\"kind\"]\n        if kind not in groups:\n            groups[kind] = []\n        groups[kind].append(event)\n    report = []\n    for kind, group in groups.items():\n        report.append({\n            \"kind\": kind,\n            \"count\": len(group),\n            \"amount\": sum(event[\"amount\"] for event in group),\n            \"users\": unique_in_order([event[\"user\"] for event in group]),\n        })\n    return report\n"
+      }
+    ]
+  }
+]

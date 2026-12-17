@@ -1,0 +1,15 @@
+# apptainer build --fakeroot llmopt-runner.sif apptainer/llmopt-runner.def
+Bootstrap: docker
+From: python:3.12-slim
+
+%files
+    LICENSE /opt/llmopt/LICENSE
+    pyproject.toml /opt/llmopt/pyproject.toml
+    README.md /opt/llmopt/README.md
+    src /opt/llmopt/src
+
+%post
+    python -m pip install --no-cache-dir '/opt/llmopt[pyperf]'
+
+%environment
+    export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PIP_DISABLE_PIP_VERSION_CHECK=1
